@@ -1,0 +1,385 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "PharmaConnect Partner API",
+  "version": "1.0",
+  "description": "Send a distributor's outstanding reminder from any ERP to a chemist's PharmaConnect chat. Guide: https://pharmaconnect.appslin.com/developers"
+ },
+ "servers": [
+  {
+   "url": "https://pharmaconnect.appslin.com/api/v1/partner"
+  }
+ ],
+ "security": [
+  {
+   "token": []
+  }
+ ],
+ "paths": {
+  "/me": {
+   "get": {
+    "summary": "Test the token",
+    "operationId": "getMe",
+    "responses": {
+     "200": {
+      "description": "The token works",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "business": {
+           "type": "string"
+          },
+          "token": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reminders": {
+   "post": {
+    "summary": "Send an outstanding reminder",
+    "operationId": "sendReminder",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReminderRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Sent",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reminder"
+        }
+       }
+      }
+     },
+     "200": {
+      "description": "Already sent with this requestId",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reminder"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reminders/{id}": {
+   "get": {
+    "summary": "Was it delivered or read?",
+    "operationId": "getReminder",
+    "parameters": [
+     {
+      "name": "id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Status",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reminder"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "code says what went wrong; detail can be shown to the user",
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "token": {
+    "type": "http",
+    "scheme": "bearer",
+    "description": "pc_live_... made by the distributor under API access"
+   }
+  },
+  "schemas": {
+   "Reminder": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid"
+     },
+     "requestId": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "sending",
+       "failed",
+       "sent",
+       "delivered",
+       "read"
+      ]
+     },
+     "duplicate": {
+      "type": "boolean"
+     },
+     "to": {
+      "type": "string"
+     },
+     "sentAt": {
+      "type": "string",
+      "format": "date-time"
+     }
+    }
+   },
+   "Problem": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "integer"
+     },
+     "title": {
+      "type": "string"
+     },
+     "code": {
+      "type": "string"
+     },
+     "detail": {
+      "type": "string"
+     }
+    }
+   },
+   "ReminderRequest": {
+    "type": "object",
+    "required": [
+     "requestId",
+     "to",
+     "amountDue"
+    ],
+    "properties": {
+     "requestId": {
+      "type": "string",
+      "maxLength": 80
+     },
+     "to": {
+      "type": "object",
+      "required": [
+       "phone"
+      ],
+      "properties": {
+       "phone": {
+        "type": "string",
+        "example": "+919999900003"
+       },
+       "name": {
+        "type": "string",
+        "maxLength": 80
+       },
+       "gstin": {
+        "type": "string"
+       }
+      }
+     },
+     "asOn": {
+      "type": "string",
+      "format": "date"
+     },
+     "amountDue": {
+      "type": "number",
+      "example": 48767.57
+     },
+     "ledgerBalance": {
+      "type": "number"
+     },
+     "billCount": {
+      "type": "integer"
+     },
+     "bills": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+       "type": "object",
+       "required": [
+        "number"
+       ],
+       "properties": {
+        "number": {
+         "type": "string",
+         "maxLength": 40
+        },
+        "dueDate": {
+         "type": "string",
+         "format": "date"
+        },
+        "amount": {
+         "type": "number"
+        }
+       }
+      }
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 300
+     },
+     "pdf": {
+      "type": "object",
+      "properties": {
+       "fileName": {
+        "type": "string"
+       },
+       "base64": {
+        "type": "string",
+        "format": "byte"
+       }
+      }
+     },
+     "previewUrl": {
+      "type": "string",
+      "example": "https://me9.in/r-oN86K"
+     },
+     "queryUrl": {
+      "type": "string"
+     },
+     "fields": {
+      "type": "object",
+      "maxProperties": 20,
+      "additionalProperties": {
+       "oneOf": [
+        {
+         "type": "string",
+         "maxLength": 200
+        },
+        {
+         "type": "number"
+        }
+       ]
+      },
+      "example": {
+       "walletId": "658",
+       "partyCode": "Qk5TWQ=="
+      }
+     }
+    }
+   }
+  }
+ }
+}
